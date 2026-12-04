@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry
 import com.arcrobotics.ftclib.command.CommandScheduler
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.pedropathing.follower.Follower
-import com.pedropathing.geometry.Pose
+import com.pedropathing.math.Pose
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.robotcore.hardware.AnalogInput
 import com.qualcomm.robotcore.hardware.DcMotorEx
@@ -16,7 +16,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.hardware.subsystem.Intake
 import org.firstinspires.ftc.teamcode.hardware.subsystem.Launcher
 import org.firstinspires.ftc.teamcode.hardware.subsystem.Turret
-import org.firstinspires.ftc.teamcode.pedroPathing.Constants
+import org.firstinspires.ftc.teamcode.pedro.Constants
 
 
 object Robot : ISubsystem {
@@ -34,7 +34,7 @@ object Robot : ISubsystem {
 	lateinit var follower: Follower
 
 	val pose
-		get() = follower.pose
+		get() = follower.pose()
 
 	object Subsystems {
 		lateinit var intake: Intake
@@ -125,8 +125,8 @@ object Robot : ISubsystem {
             AnalogDevices.Turret.encoder13Tooth = hw[Names.AnalogDevices.Turret.encoder13Tooth] as AnalogInput
 		}
 
-        follower = Constants.createFollower(hw)
-        follower.setStartingPose(Pose(0.0, 0.0, 0.0))
+        follower = Constants.create(hw)
+        follower.setPose(Pose(0.0, 0.0, 0.0))
         follower.update()
 
 		Subsystems.intake = Intake(

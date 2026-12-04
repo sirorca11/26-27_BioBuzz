@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmode.template
 
-import com.pedropathing.geometry.Pose
+import com.pedropathing.math.Pose
 import org.firstinspires.ftc.teamcode.hardware.Globals
 import org.firstinspires.ftc.teamcode.hardware.Robot
 
@@ -14,15 +14,15 @@ open class AutoTemplate(val start: Pose) : BaseTemplate() {
     }
 
     override fun initialize() {
-        follower.setStartingPose(start)
+        follower.setPose(start)
     }
 
     override fun cycle() {
         // The follower is advanced once per loop in Robot.read(); don't update() it again here.
         if (Globals.DEBUG_TELEMETRY) {
-            telemetry.addData("x", follower.pose.x)
-            telemetry.addData("y", follower.pose.y)
-            telemetry.addData("heading", follower.pose.heading)
+            telemetry.addData("x", follower.pose().x())
+            telemetry.addData("y", follower.pose().y())
+            telemetry.addData("heading", follower.pose().heading())
         }
     }
 }

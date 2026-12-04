@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.Decode.Tests;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
 import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.Pose;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -12,14 +12,12 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import java.text.DecimalFormat;
 
-import Debugging.ComputerDebugging;
-import ReturnTypes.FloatPoint;
 
 @TeleOp
 @Disabled
@@ -41,7 +39,7 @@ public class MecanumIsAbsoluteGarbage extends OpMode {
     private double kP2=0.2;
     private static StringBuilder messageBuilder = new StringBuilder();
     private static DecimalFormat df = new DecimalFormat("#.00");
-    ComputerDebugging computerDebugging = new ComputerDebugging();
+    // ComputerDebugging computerDebugging = new ComputerDebugging(); // ComputerDebugging library not in repo
 
     @Override
     public void init() {
@@ -76,8 +74,8 @@ public class MecanumIsAbsoluteGarbage extends OpMode {
         RevHubOrientationOnRobot orientationOnRobot = new
                 RevHubOrientationOnRobot(logoDirection, usbDirection);
         imu.initialize(new IMU.Parameters(orientationOnRobot));
-        follower= Constants.createFollower(hardwareMap);
-        follower.setStartingPose(new Pose(110, 135, Math.toRadians(90)));
+        follower= Constants.create(hardwareMap);
+        follower.setPose(new Pose(110, 135, Math.toRadians(90)));
         telemetry.addData("Side", side);
         telemetry.update();
         //ComputerDebugging.clearLogPoints();
@@ -87,13 +85,13 @@ public class MecanumIsAbsoluteGarbage extends OpMode {
     public void init_loop(){
         if (gamepad1.b) {
             side="red";
-            follower.setStartingPose(new Pose(110, 135, Math.toRadians(90)));
+            follower.setPose(new Pose(110, 135, Math.toRadians(90)));
             targetX=144;
             targetY=144;
         }
         if (gamepad1.x) {
             side="blue";
-            follower.setStartingPose(new Pose(35, 135, Math.toRadians(90)));
+            follower.setPose(new Pose(35, 135, Math.toRadians(90)));
             targetX=0;
             targetY=144;
         }
@@ -109,14 +107,14 @@ public class MecanumIsAbsoluteGarbage extends OpMode {
         double rx=gamepad1.right_stick_x;
         //Aim
         follower.update();
-        Pose currentPose=follower.getPose();
+        Pose currentPose=follower.pose();
         double distance=(Math.hypot(
-                (targetX-currentPose.getX()),
-                (targetY-currentPose.getY())
+                (targetX-currentPose.x()),
+                (targetY-currentPose.y())
         ));
         double angleToTarget = Math.atan2(
-                targetY - currentPose.getY(),
-                targetX - currentPose.getX()
+                targetY - currentPose.y(),
+                targetX - currentPose.x()
         );
         //aimbot=Math.toDegrees(angleToTarget);
         aimbot+=((1/2)*Math.PI);
@@ -128,7 +126,7 @@ public class MecanumIsAbsoluteGarbage extends OpMode {
             imu.resetYaw();
         }
         if(gamepad1.x){
-            /*if((Math.abs(Math.toDegrees(currentPose.getHeading())))>90.0){
+            /*if((Math.abs(Math.toDegrees(currentPose.heading())))>90.0){
                 aimbot+=Math.PI;
             }*/
             error = (AngleUnit.normalizeRadians(aimbot))-bot_heading;
@@ -157,19 +155,19 @@ public class MecanumIsAbsoluteGarbage extends OpMode {
             left=false;
             right=false;
         }
-        ComputerDebugging.sendRobotLocation(currentPose.getX(), currentPose.getY(), currentPose.getHeading());
-        ComputerDebugging.sendKeyPoint(new FloatPoint(50, 50));
-        ComputerDebugging.markEndOfUpdate();
+        // ComputerDebugging.sendRobotLocation(currentPose.x(), currentPose.y(), currentPose.heading()); // ComputerDebugging library not in repo
+        // ComputerDebugging.sendKeyPoint(new FloatPoint(50, 50)); // ComputerDebugging library not in repo
+        // ComputerDebugging.markEndOfUpdate(); // ComputerDebugging library not in repo
 
         telemetry.addData("Status", "Run Time: " + runtime.toString());
-        telemetry.addData("X", currentPose.getX());
-        telemetry.addData("Y", currentPose.getY());
+        telemetry.addData("X", currentPose.x());
+        telemetry.addData("Y", currentPose.y());
         telemetry.addData("Heading(RADIANS)", imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
         telemetry.addData("Heading(DEGREES)", imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
         telemetry.addData("Target Heading(RADIANS)", aimbot);
         telemetry.addData("Target Heading(DEGREES)", Math.toDegrees(aimbot));
         telemetry.addData("Distance from target", distance);
-        telemetry.addData("Pedropathing heading output", Math.toDegrees(follower.getHeading()));
+        telemetry.addData("Pedropathing heading output", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Error", error);
         telemetry.update();
     }

@@ -8,7 +8,6 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.text.DecimalFormat;
 
-import Debugging.ComputerDebugging;
 
 public class Test4 {
 
@@ -40,8 +39,8 @@ public class Test4 {
         runtime.reset();
     }*/
     public static void main(String[] args) {
-        ComputerDebugging.sendRobotLocation(100, 100, -3);
-        ComputerDebugging.markEndOfUpdate();
+        // ComputerDebugging.sendRobotLocation(100, 100, -3); // ComputerDebugging library not in repo
+        // ComputerDebugging.markEndOfUpdate(); // ComputerDebugging library not in repo
         try {
             Thread.sleep(1000);
         } catch (InterruptedException e) {

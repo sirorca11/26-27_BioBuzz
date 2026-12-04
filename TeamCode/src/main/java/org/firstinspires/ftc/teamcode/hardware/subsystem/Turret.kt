@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.hardware.subsystem
 
 import com.bylazar.configurables.annotations.Configurable
-import com.pedropathing.geometry.Pose
-import com.pedropathing.math.Vector
+import com.pedropathing.math.Pose
+import com.pedropathing.math.Vector2D
 import com.qualcomm.robotcore.hardware.AnalogInput
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
@@ -202,7 +202,7 @@ class Turret(
     override fun update() {
         if (aimAtGoal) {
             val goalPose = if (Globals.isRed ?: true) Globals.RED_GOAL_POSE else Globals.BLUE_GOAL_POSE
-            face(goalPose, Robot.follower.pose, Robot.follower.velocity)
+            face(goalPose, Robot.follower.pose(), Robot.follower.velocity().toVector2D())
         }
 
         val enc12Deg = wrapTo360(voltageToDegrees(rawVoltage12) - ENCODER_12T_ZERO_OFFSET_DEG)
@@ -376,8 +376,8 @@ class Turret(
         return abs(targetAngle - currentAngle) < ANGLE_TOLERANCE_DEGREES
     }
 
-    fun distance(targetPose: Vector, robotPose: Pose): Double {
-        return hypot(targetPose.xComponent - robotPose.x, targetPose.yComponent - robotPose.y)
+    fun distance(targetPose: Vector2D, robotPose: Pose): Double {
+        return hypot(targetPose.x() - robotPose.x(), targetPose.y() - robotPose.y())
     }
 
     /**
@@ -387,21 +387,21 @@ class Turret(
      * disagree about how fast the ball leaves. With zero [robotVelocity] this reduces to a straight
      * aim at the goal.
      */
-    fun face(targetPose: Vector, robotPose: Pose, robotVelocity: Vector) {
+    fun face(targetPose: Vector2D, robotPose: Pose, robotVelocity: Vector2D) {
         val distance = distance(targetPose, robotPose)
         val ballSpeed = ShooterModel.horizontalExitSpeedInchesPerSec(distance)
         val timeOfFlight = if (ballSpeed > 1e-6) distance / ballSpeed else 0.0
 
-        val virtualGoalX = targetPose.xComponent - (robotVelocity.xComponent * timeOfFlight)
-        val virtualGoalY = targetPose.yComponent - (robotVelocity.yComponent * timeOfFlight)
+        val virtualGoalX = targetPose.x() - (robotVelocity.x() * timeOfFlight)
+        val virtualGoalY = targetPose.y() - (robotVelocity.y() * timeOfFlight)
 
         val angleToTargetFromCenter = atan2(
-            virtualGoalY - robotPose.y,
-            virtualGoalX - robotPose.x
+            virtualGoalY - robotPose.y(),
+            virtualGoalX - robotPose.x()
         )
 
         val globalTargetDegrees = Math.toDegrees(angleToTargetFromCenter)
-        val robotHeadingDegrees = Math.toDegrees(robotPose.heading)
+        val robotHeadingDegrees = Math.toDegrees(robotPose.heading())
 
         val robotAngleDiff = normalizeAngle(globalTargetDegrees - robotHeadingDegrees + offset)
 

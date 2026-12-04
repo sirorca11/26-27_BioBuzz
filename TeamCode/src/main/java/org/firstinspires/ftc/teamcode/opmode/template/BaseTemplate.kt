@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmode.template
 
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
-import com.pedropathing.control.PIDFCoefficients
-import com.pedropathing.control.PIDFController
-import com.pedropathing.geometry.Pose
-import com.pedropathing.math.MathFunctions.normalizeAngleSigned
-import com.pedropathing.math.Vector
+import com.pedropathing.math.Pose
+import com.pedropathing.math.Vector2D
+import com.pedropathing.utils.Angle
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import org.firstinspires.ftc.teamcode.hardware.Globals
 import org.firstinspires.ftc.teamcode.hardware.Robot
@@ -26,14 +24,12 @@ abstract class BaseTemplate(var initialHeading: Double = 0.0) : OpMode() {
 	private var loopCount = 0L
 	private var loopMaxMs = 0.0
 
-    var controller: PIDFController = PIDFController(PIDFCoefficients(1.2, 0.0, 0.0, 0.0))
-
     var goalLock: Boolean = false
-    // Vector(Double, Double) is pedro's POLAR (magnitude, theta) constructor; use Vector(Pose) to
-    // get a cartesian field-center default instead of a point ~(-70, 19).
-    var targetGoalPose: Vector = Vector(Pose(72.0, 72.0))
+    // Use Vector2D.cartesian (not Vector2D.polar) so the default is the field center, not a
+    // polar (magnitude, theta) point.
+    var targetGoalPose: Vector2D = Vector2D.cartesian(72.0, 72.0)
 
-    fun setTargetPose(vector: Vector) { targetGoalPose = vector }
+    fun setTargetPose(vector: Vector2D) { targetGoalPose = vector }
 
 	// Always on the plain driver-station telemetry so it survives Globals.DEBUG_TELEMETRY = false.
 	private fun logLoopTime() {
@@ -78,7 +74,9 @@ abstract class BaseTemplate(var initialHeading: Double = 0.0) : OpMode() {
         if (!Globals.AUTO) {
             // No flywheel auto-prespin at teleop start -- the driver spins it up via gamepad2 dpad.
             // (Re-add `ManuallyLaunch { 0.71 }` here to prespin for competition.)
-            Robot.follower.startTeleopDrive()
+            // v3 has no startTeleopDrive(): the follower switches to MANUAL mode on the first
+            // follower.manual(...) call in DriverControlled.cycle().
+            Robot.follower.stop()
 		}
 	}
 
@@ -96,22 +94,20 @@ abstract class BaseTemplate(var initialHeading: Double = 0.0) : OpMode() {
 		telemetry.update()
 	}
 
-    fun distance(targetPose: Vector, robotPose: Pose): Double {
-        return hypot(targetPose.xComponent - robotPose.x, targetPose.yComponent - robotPose.y)
+    fun distance(targetPose: Vector2D, robotPose: Pose): Double {
+        return hypot(targetPose.x() - robotPose.x(), targetPose.y() - robotPose.y())
     }
 
-    fun face(targetPose: Vector, robotPose: Pose) {
+    fun face(targetPose: Vector2D, robotPose: Pose) {
         val angleToTargetFromCenter = atan2(
-            targetPose.yComponent - robotPose.y,
-            targetPose.xComponent - robotPose.x
+            targetPose.y() - robotPose.y(),
+            targetPose.x() - robotPose.x()
         ) // radians
 
         val globalTargetDegrees = angleToTargetFromCenter
-        val robotHeadingDegrees = robotPose.heading
+        val robotHeadingDegrees = robotPose.heading()
 
-        val robotAngleDiff = normalizeAngleSigned(globalTargetDegrees - robotHeadingDegrees) // assumes radian input
-
-        controller.updateError(robotAngleDiff)
+        val robotAngleDiff = Angle.normalizeSigned(globalTargetDegrees - robotHeadingDegrees) // assumes radian input
 
         Robot.debug("robot heading", Math.toDegrees(robotHeadingDegrees))
         Robot.debug("global heading target", Math.toDegrees(globalTargetDegrees))

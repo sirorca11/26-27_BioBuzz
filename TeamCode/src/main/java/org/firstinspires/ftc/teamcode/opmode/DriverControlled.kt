@@ -4,7 +4,8 @@ import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.button.GamepadButton
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
-import com.pedropathing.geometry.Pose
+import com.pedropathing.follower.ManualDrive
+import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.command.intake.CloseGate
 import org.firstinspires.ftc.teamcode.command.intake.IntakeIn
@@ -44,13 +45,13 @@ open class DriverControlled(val isRed: Boolean, initialHeading: Double) : BaseTe
     var goalZone = if (isRed) Zones.RED_GOAL_ZONE else Zones.BLUE_GOAL_ZONE
     var goalPose = if (isRed) Globals.RED_GOAL_POSE else Globals.BLUE_GOAL_POSE
 
-    fun distanceToGoal(): Double = hypot(goalPose.xComponent - Robot.follower.pose.x, goalPose.yComponent - Robot.follower.pose.y)
+    fun distanceToGoal(): Double = hypot(goalPose.x() - Robot.follower.pose().x(), goalPose.y() - Robot.follower.pose().y())
 
     override fun initialize() {
         Globals.AUTO = false
         Globals.isRed = isRed
 
-        Robot.follower.pose = Globals.AUTO_RECOVERY_POSITION ?: Pose(72.0, 72.0, 0.0)
+        Robot.follower.setPose(Globals.AUTO_RECOVERY_POSITION ?: Pose(72.0, 72.0, 0.0))
 
         GamepadButton(primary, SQUARE)
             .whenPressed(InstantCommand({
@@ -74,7 +75,7 @@ open class DriverControlled(val isRed: Boolean, initialHeading: Double) : BaseTe
         // RIGHT stick button = HEADING reset: zero the field-centric heading offset to the current
         // facing, so "up" on the drive stick means the way the robot is pointing right now.
         GamepadButton(primary, GamepadKeys.Button.RIGHT_STICK_BUTTON)
-            .whenPressed(InstantCommand({ Globals.globalHeadingOffset = Robot.follower.pose.heading }))
+            .whenPressed(InstantCommand({ Globals.globalHeadingOffset = Robot.follower.pose().heading() }))
 
         // LEFT stick button = POSITION relocalize to the base zone: snap the localizer to the base-
         // zone pose (its known x/y and the heading the robot faces there) and clear the heading
@@ -83,7 +84,7 @@ open class DriverControlled(val isRed: Boolean, initialHeading: Double) : BaseTe
             .whenPressed(
                 InstantCommand({
                     Globals.globalHeadingOffset = 0.0
-                    Robot.follower.pose = baseZonePose
+                    Robot.follower.setPose(baseZonePose)
                 })
             )
 
@@ -102,18 +103,21 @@ open class DriverControlled(val isRed: Boolean, initialHeading: Double) : BaseTe
 
     override fun cycle() {
         // Field-centric teleop drive + turret/heading goal-lock. Lives here (not in BaseTemplate.loop())
-        // so it never runs during autonomous, which drives through Pedro. setTeleOpDrive stores the
-        // movement vectors; they take effect on the next loop's follower.update() (in Robot.read()).
+        // so it never runs during autonomous, which drives through Pedro. follower.manual() stores the
+        // drive powers; they take effect on the next loop's follower.update() (in Robot.read()).
         // Turret goal-lock (SQUARE) aims the TURRET only; the chassis stays fully driver-controlled,
         // so the robot no longer auto-rotates toward the goal.
         val angularAdjustment = (-gamepad1.right_stick_x).toDouble()
 
-        Robot.follower.setTeleOpDrive(
-            (-gamepad1.left_stick_y).toDouble(),
-            (-gamepad1.left_stick_x).toDouble(),
-            angularAdjustment,
-            false,
-            Globals.globalHeadingOffset
+        // Field-centric: rotating by (heading - globalHeadingOffset) matches v2's
+        // setTeleOpDrive(..., robotCentric = false, globalHeadingOffset) exactly.
+        Robot.follower.manual(
+            ManualDrive.fieldCentric(
+                (-gamepad1.left_stick_y).toDouble(),
+                (-gamepad1.left_stick_x).toDouble(),
+                angularAdjustment,
+                Robot.follower.pose().heading() - Globals.globalHeadingOffset
+            )
         )
 
         val launcherPowerChange = when {
@@ -142,7 +146,7 @@ open class DriverControlled(val isRed: Boolean, initialHeading: Double) : BaseTe
         }
 
         if (Globals.DEBUG_TELEMETRY) {
-            Robot.telemetry.addData("robot pose", Robot.follower.pose.let { "x: ${it.x}, y: ${it.y}, h: ${Math.toDegrees(it.heading).roundToInt()}" })
+            Robot.telemetry.addData("robot pose", Robot.follower.pose().let { "x: ${it.x()}, y: ${it.y()}, h: ${Math.toDegrees(it.heading()).roundToInt()}" })
 
             Robot.telemetry.addData("launching scalar", launcherPower)
             Robot.telemetry.addData("hood scalar", hoodPosition)

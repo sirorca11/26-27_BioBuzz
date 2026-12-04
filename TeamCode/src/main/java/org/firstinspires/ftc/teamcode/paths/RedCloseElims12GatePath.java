@@ -1,146 +1,92 @@
 package org.firstinspires.ftc.teamcode.paths;
 
-import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.BezierCurve;
-import com.pedropathing.geometry.BezierLine;
-import com.pedropathing.geometry.Pose;
-import com.pedropathing.paths.PathChain;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+
+import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.api.Paths.line;
 
 public class RedCloseElims12GatePath {
-    public PathChain ScorePreloads;
-    public PathChain IntakeSpike1;
-    public PathChain Path12;
-    public PathChain ScoreSpike1;
-    public PathChain AlignSpike2;
-    public PathChain IntakeSpike2;
-    public PathChain ScoreSpike2;
-    public PathChain PrepAlignSpike3;
-    public PathChain IntakeSpike3;
-    public PathChain ScoreSpike3Part1;
-    public PathChain ScoreSpike3Part2;
-    public PathChain Leave;
+    public Path ScorePreloads;
+    public Path IntakeSpike1;
+    public Path Path12;
+    public Path ScoreSpike1;
+    public Path AlignSpike2;
+    public Path IntakeSpike2;
+    public Path ScoreSpike2;
+    public Path PrepAlignSpike3;
+    public Path IntakeSpike3;
+    public Path ScoreSpike3Part1;
+    public Path ScoreSpike3Part2;
+    public Path Leave;
 
-    public RedCloseElims12GatePath(Follower follower) {
-        ScorePreloads = follower.pathBuilder().addPath(
-                        new BezierCurve(
-                                new Pose(112.000, 136.500),
-                                new Pose(112.000, 107.000),
-                                new Pose(102.000, 104.000),
-                                new Pose(89.000, 88.000)
-                        )
-                ).setTangentHeadingInterpolation()
-                .setReversed()
-                .build();
+    public RedCloseElims12GatePath() {
+        ScorePreloads = curve(
+                new Pose(112.000, 136.500),
+                new Pose(112.000, 107.000),
+                new Pose(102.000, 104.000),
+                new Pose(89.000, 88.000)
+        ).reverseTangent();
 
-        IntakeSpike1 = follower.pathBuilder().addPath(
-                        new BezierCurve(
-                                new Pose(89.000, 88.000),
-                                new Pose(89.000, 84.000),
-                                new Pose(130.000, 85.000)
-                        )
-                ).setConstantHeadingInterpolation(Math.toRadians(0))
+        IntakeSpike1 = curve(
+                new Pose(89.000, 88.000),
+                new Pose(89.000, 84.000),
+                new Pose(130.000, 85.000)
+        ).constant(Math.toRadians(0));
 
-                .build();
+        Path12 = curve(
+                new Pose(130.000, 85.000),
+                new Pose(120.000, 77.500),
+                new Pose(130.000, 70.000)
+        ).constant(Math.toRadians(0));
 
-        Path12 = follower.pathBuilder().addPath(
-                        new BezierCurve(
-                                new Pose(130.000, 85.000),
-                                new Pose(120.000, 77.500),
-                                new Pose(130.000, 70.000)
-                        )
-                ).setConstantHeadingInterpolation(Math.toRadians(0))
+        ScoreSpike1 = curve(
+                new Pose(130.000, 70.000),
+                new Pose(89.000, 84.000),
+                new Pose(89.000, 88.000)
+        ).linear(Math.toRadians(0), Math.toRadians(43));
 
-                .build();
+        AlignSpike2 = line(
+                new Pose(89.000, 88.000),
+                new Pose(89.000, 61.000)
+        ).linear(Math.toRadians(38), Math.toRadians(0));
 
-        ScoreSpike1 = follower.pathBuilder().addPath(
-                        new BezierCurve(
-                                new Pose(130.000, 70.000),
-                                new Pose(89.000, 84.000),
-                                new Pose(89.000, 88.000)
-                        )
-                ).setLinearHeadingInterpolation(Math.toRadians(0), Math.toRadians(43))
+        IntakeSpike2 = line(
+                new Pose(89.000, 61.000),
+                new Pose(136.500, 61.000)
+        ).tangent();
 
-                .build();
+        ScoreSpike2 = curve(
+                new Pose(136.500, 61.000),
+                new Pose(113.000, 52.000),
+                new Pose(89.000, 88.000)
+        ).linear(Math.toRadians(0), Math.toRadians(38));
 
-        AlignSpike2 = follower.pathBuilder().addPath(
-                        new BezierLine(
-                                new Pose(89.000, 88.000),
+        PrepAlignSpike3 = line(
+                new Pose(89.000, 88.000),
+                new Pose(89.000, 82.000)
+        ).linear(Math.toRadians(36), Math.toRadians(-90));
 
-                                new Pose(89.000, 61.000)
-                        )
-                ).setLinearHeadingInterpolation(Math.toRadians(38), Math.toRadians(0))
+        IntakeSpike3 = curve(
+                new Pose(89.000, 82.000),
+                new Pose(77.000, 29.000),
+                new Pose(100.000, 35.000),
+                new Pose(137.000, 38.000)
+        ).tangent();
 
-                .build();
+        ScoreSpike3Part1 = line(
+                new Pose(137.000, 38.000),
+                new Pose(94.000, 81.000)
+        ).constant(Math.toRadians(-55));
 
-        IntakeSpike2 = follower.pathBuilder().addPath(
-                        new BezierLine(
-                                new Pose(89.000, 61.000),
+        ScoreSpike3Part2 = line(
+                new Pose(94.000, 81.000),
+                new Pose(89.000, 88.000)
+        ).linear(Math.toRadians(-55), Math.toRadians(36));
 
-                                new Pose(136.500, 61.000)
-                        )
-                ).setTangentHeadingInterpolation()
-
-                .build();
-
-        ScoreSpike2 = follower.pathBuilder().addPath(
-                        new BezierCurve(
-                                new Pose(136.500, 61.000),
-                                new Pose(113.000, 52.000),
-                                new Pose(89.000, 88.000)
-                        )
-                ).setLinearHeadingInterpolation(Math.toRadians(0), Math.toRadians(38))
-
-                .build();
-
-        PrepAlignSpike3 = follower.pathBuilder().addPath(
-                        new BezierLine(
-                                new Pose(89.000, 88.000),
-
-                                new Pose(89.000, 82.000)
-                        )
-                ).setLinearHeadingInterpolation(Math.toRadians(36), Math.toRadians(-90))
-
-                .build();
-
-        IntakeSpike3 = follower.pathBuilder().addPath(
-                        new BezierCurve(
-                                new Pose(89.000, 82.000),
-                                new Pose(77.000, 29.000),
-                                new Pose(100.000, 35.000),
-                                new Pose(137.000, 38.000)
-                        )
-                ).setTangentHeadingInterpolation()
-
-                .build();
-
-        ScoreSpike3Part1 = follower.pathBuilder().addPath(
-                        new BezierLine(
-                                new Pose(137.000, 38.000),
-
-                                new Pose(94.000, 81.000)
-                        )
-                ).setConstantHeadingInterpolation(Math.toRadians(-55))
-
-                .build();
-
-        ScoreSpike3Part2 = follower.pathBuilder().addPath(
-                        new BezierLine(
-                                new Pose(94.000, 81.000),
-
-                                new Pose(89.000, 88.000)
-                        )
-                ).setLinearHeadingInterpolation(Math.toRadians(-55), Math.toRadians(36))
-
-                .build();
-
-        Leave = follower.pathBuilder().addPath(
-                        new BezierLine(
-                                new Pose(89.000, 88.000),
-
-                                new Pose(89.000, 68.000)
-                        )
-                ).setLinearHeadingInterpolation(Math.toRadians(36), Math.toRadians(0))
-
-                .build();
+        Leave = line(
+                new Pose(89.000, 88.000),
+                new Pose(89.000, 68.000)
+        ).linear(Math.toRadians(36), Math.toRadians(0));
     }
 }

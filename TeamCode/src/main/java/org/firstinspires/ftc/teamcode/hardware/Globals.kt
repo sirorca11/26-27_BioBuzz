@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.hardware
 
 import com.bylazar.configurables.annotations.Configurable
-import com.pedropathing.geometry.Pose
-import com.pedropathing.math.Vector
+import com.pedropathing.math.Pose
+import com.pedropathing.math.Vector2D
 
 @Configurable
 object Globals {
@@ -25,10 +25,10 @@ object Globals {
     var globalHeadingOffset: Double = 0.0
 
     @JvmField
-    val RED_GOAL_POSE = Vector(Pose(144.0, 144.0))
+    val RED_GOAL_POSE = Vector2D.cartesian(144.0, 144.0)
 
     @JvmField
-    val BLUE_GOAL_POSE = Vector(Pose(0.0, 144.0))
+    val BLUE_GOAL_POSE = Vector2D.cartesian(0.0, 144.0)
 
     @JvmField
     val BLUE_RESET_POSE = Pose(27.0, 131.5, Math.toRadians(143.0))

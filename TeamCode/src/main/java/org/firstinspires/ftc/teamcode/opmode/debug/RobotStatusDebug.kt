@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmode.debug
 
-import com.pedropathing.geometry.Pose
-import com.pedropathing.math.Vector
+import com.pedropathing.math.Pose
+import com.pedropathing.math.Vector2D
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.hardware.Globals
@@ -30,10 +30,10 @@ class RobotStatusDebug : OpMode() {
         // update so the fused angle below is fresh. update() never writes hardware, so this is safe.
         Robot.Subsystems.turret.update()
 
-        val pose = Robot.follower.pose
-        telemetry.addData("pose x", "%.1f", pose.x)
-        telemetry.addData("pose y", "%.1f", pose.y)
-        telemetry.addData("heading (deg)", "%.1f", Math.toDegrees(pose.heading))
+        val pose = Robot.follower.pose()
+        telemetry.addData("pose x", "%.1f", pose.x())
+        telemetry.addData("pose y", "%.1f", pose.y())
+        telemetry.addData("heading (deg)", "%.1f", Math.toDegrees(pose.heading()))
         telemetry.addData("dist to RED goal", "%.1f", distanceTo(pose, Globals.RED_GOAL_POSE))
         telemetry.addData("dist to BLUE goal", "%.1f", distanceTo(pose, Globals.BLUE_GOAL_POSE))
 
@@ -51,6 +51,6 @@ class RobotStatusDebug : OpMode() {
         telemetry.addData("gate pos", "%.3f", Robot.Servos.Intake.gate.position)
     }
 
-    private fun distanceTo(pose: Pose, goal: Vector): Double =
-        hypot(goal.xComponent - pose.x, goal.yComponent - pose.y)
+    private fun distanceTo(pose: Pose, goal: Vector2D): Double =
+        hypot(goal.x() - pose.x(), goal.y() - pose.y())
 }

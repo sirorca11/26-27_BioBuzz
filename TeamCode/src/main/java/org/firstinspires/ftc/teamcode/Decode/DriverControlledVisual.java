@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.Pose;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -14,11 +14,11 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import FTC_Classes.Range;
+import com.qualcomm.robotcore.util.Range;
 
 @TeleOp
 @Disabled
@@ -75,8 +75,8 @@ public class DriverControlledVisual extends OpMode {
         RevHubOrientationOnRobot orientationOnRobot = new
                 RevHubOrientationOnRobot(logoDirection, usbDirection);
         imu.initialize(new IMU.Parameters(orientationOnRobot));
-        follower= Constants.createFollower(hardwareMap);
-        follower.setStartingPose(new Pose(110, 135, Math.toRadians(90)));
+        follower= Constants.create(hardwareMap);
+        follower.setPose(new Pose(110, 135, Math.toRadians(90)));
         telemetry.addData("Side", side);
         telemetry.update();
         runtime.reset();
@@ -85,14 +85,14 @@ public class DriverControlledVisual extends OpMode {
     public void init_loop(){
         if (gamepad1.b) {
             side="red";
-            follower.setStartingPose(new Pose(110, 135, Math.toRadians(0)));
+            follower.setPose(new Pose(110, 135, Math.toRadians(0)));
             targetX=144;
             targetY=144;
             offset=-180;
         }
         if (gamepad1.x) {
             side="blue";
-            follower.setStartingPose(new Pose(35, 135, Math.toRadians(180)));
+            follower.setPose(new Pose(35, 135, Math.toRadians(180)));
             targetX=0;
             targetY=144;
             offset=180;
@@ -108,12 +108,12 @@ public class DriverControlledVisual extends OpMode {
         double x=gamepad1.left_stick_x;
         double rx=gamepad1.right_stick_x;
         follower.update();
-        Pose currentPose=follower.getPose();
+        Pose currentPose=follower.pose();
         TelemetryPacket packet = new TelemetryPacket();
-        packet.fieldOverlay().setFill("blue").fillCircle(currentPose.getX(), currentPose.getY(), 3);
+        packet.fieldOverlay().setFill("blue").fillCircle(currentPose.x(), currentPose.y(), 3);
         dashboard.sendTelemetryPacket(packet);
-        double xOffset=targetX-currentPose.getX();
-        double yOffset=targetY-currentPose.getY();
+        double xOffset=targetX-currentPose.x();
+        double yOffset=targetY-currentPose.y();
         double distance=(Math.hypot(
                 yOffset,
                 xOffset
@@ -148,8 +148,8 @@ public class DriverControlledVisual extends OpMode {
             right=false;
         }
         telemetry.addData("Status", "Run Time: " + runtime.toString());
-        telemetry.addData("X", currentPose.getX());
-        telemetry.addData("Y", currentPose.getY());
+        telemetry.addData("X", currentPose.x());
+        telemetry.addData("Y", currentPose.y());
         telemetry.addData("Target X", targetX);
         telemetry.addData("Target Y", targetY);
         telemetry.addData("Heading(RADIANS)", imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
@@ -157,7 +157,7 @@ public class DriverControlledVisual extends OpMode {
         telemetry.addData("Target Heading(RADIANS)", Math.toRadians(aimbot));
         telemetry.addData("Target Heading(DEGREES)", aimbot);
         telemetry.addData("Distance from target", distance);
-        telemetry.addData("Pedropathing heading output", Math.toDegrees(follower.getHeading()));
+        telemetry.addData("Pedropathing heading output", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Error", error);
         telemetry.update();
     }

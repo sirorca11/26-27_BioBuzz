@@ -4,7 +4,7 @@ import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
-import com.pedropathing.geometry.Pose
+import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.command.auto.PedroCommand
 import org.firstinspires.ftc.teamcode.command.intake.IntakeWithGateClosed
@@ -24,7 +24,7 @@ class BlueClose12Old : AutoTemplate(Pose(32.0, 136.5, PI / 2)) {
             ParallelCommandGroup(IntakeWithGateClosed(), ManuallyLaunch { 0.64 }, ManualHood { 0.2 }),
 
             PedroCommand(
-                BlueClose12PathsOld(follower).ScorePreloads, follower
+                BlueClose12PathsOld().ScorePreloads, follower
             ),
             WaitCommand(200),
             FeedLauncherArtifacts(),
@@ -33,13 +33,13 @@ class BlueClose12Old : AutoTemplate(Pose(32.0, 136.5, PI / 2)) {
 
             // score first spike
             PedroCommand(
-                BlueClose12PathsOld(follower).IntakeSpike1, follower
+                BlueClose12PathsOld().IntakeSpike1, follower
             ),
 
             WaitCommand(500),
 
             PedroCommand(
-                BlueClose12PathsOld(follower).ScoreSpike1, follower
+                BlueClose12PathsOld().ScoreSpike1, follower
             ),
             WaitCommand(200),
             FeedLauncherArtifacts(),
@@ -48,14 +48,14 @@ class BlueClose12Old : AutoTemplate(Pose(32.0, 136.5, PI / 2)) {
 
             // score second spike
             PedroCommand(
-                BlueClose12PathsOld(follower).AlignSpike2, follower
+                BlueClose12PathsOld().AlignSpike2, follower
             ),
             PedroCommand(
-                BlueClose12PathsOld(follower).IntakeSpike2, follower
+                BlueClose12PathsOld().IntakeSpike2, follower
             ),
             WaitCommand(500),
             PedroCommand(
-                BlueClose12PathsOld(follower).ScoreSpike2, follower
+                BlueClose12PathsOld().ScoreSpike2, follower
             ),
             WaitCommand(200),
             FeedLauncherArtifacts(),
@@ -64,17 +64,17 @@ class BlueClose12Old : AutoTemplate(Pose(32.0, 136.5, PI / 2)) {
 
             // score third spike
             PedroCommand(
-                BlueClose12PathsOld(follower).PrepAlignSpike3, follower
+                BlueClose12PathsOld().PrepAlignSpike3, follower
             ),
             PedroCommand(
-                BlueClose12PathsOld(follower).IntakeSpike3, follower
+                BlueClose12PathsOld().IntakeSpike3, follower
             ),
             WaitCommand(250),
             PedroCommand(
-                BlueClose12PathsOld(follower).ScoreSpike3Part1, follower
+                BlueClose12PathsOld().ScoreSpike3Part1, follower
             ),
             PedroCommand(
-                BlueClose12PathsOld(follower).ScoreSpike3Part2, follower
+                BlueClose12PathsOld().ScoreSpike3Part2, follower
             ),
             WaitCommand(200),
             FeedLauncherArtifacts(),
@@ -82,7 +82,7 @@ class BlueClose12Old : AutoTemplate(Pose(32.0, 136.5, PI / 2)) {
             IntakeWithGateClosed(),
 
             PedroCommand(
-                BlueClose12PathsOld(follower).Leave, follower
+                BlueClose12PathsOld().Leave, follower
             ),
 
             InstantCommand({ stop() })
@@ -91,7 +91,7 @@ class BlueClose12Old : AutoTemplate(Pose(32.0, 136.5, PI / 2)) {
 
     override fun initialize() {
         command
-        follower.setStartingPose(start)
+        follower.setPose(start)
     }
 
 

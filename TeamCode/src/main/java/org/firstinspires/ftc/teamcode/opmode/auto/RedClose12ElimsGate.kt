@@ -4,7 +4,7 @@ import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
-import com.pedropathing.geometry.Pose
+import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.command.auto.PedroCommand
 import org.firstinspires.ftc.teamcode.command.intake.IntakeWithGateClosed
@@ -24,7 +24,7 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
             ParallelCommandGroup(IntakeWithGateClosed(), ManuallyLaunch { 0.64 }, ManualHood { 0.2 }),
 
             PedroCommand(
-                RedCloseElims12GatePath(follower).ScorePreloads, follower
+                RedCloseElims12GatePath().ScorePreloads, follower
             ),
             WaitCommand(200),
             FeedLauncherArtifacts(),
@@ -33,17 +33,17 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
 
             // score first spike
             PedroCommand(
-                RedCloseElims12GatePath(follower).IntakeSpike1, follower
+                RedCloseElims12GatePath().IntakeSpike1, follower
             ),
 
             // score first spike
             PedroCommand(
-                RedCloseElims12GatePath(follower).Path12, follower
+                RedCloseElims12GatePath().Path12, follower
             ),
             WaitCommand(500),
 
             PedroCommand(
-                RedCloseElims12GatePath(follower).ScoreSpike1, follower
+                RedCloseElims12GatePath().ScoreSpike1, follower
             ),
             WaitCommand(200),
             FeedLauncherArtifacts(),
@@ -52,14 +52,14 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
 
             // score second spike
             PedroCommand(
-                RedCloseElims12GatePath(follower).AlignSpike2, follower
+                RedCloseElims12GatePath().AlignSpike2, follower
             ),
             PedroCommand(
-                RedCloseElims12GatePath(follower).IntakeSpike2, follower
+                RedCloseElims12GatePath().IntakeSpike2, follower
             ),
             WaitCommand(500),
             PedroCommand(
-                RedCloseElims12GatePath(follower).ScoreSpike2, follower
+                RedCloseElims12GatePath().ScoreSpike2, follower
             ),
             WaitCommand(200),
             FeedLauncherArtifacts(),
@@ -68,17 +68,17 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
 
             // score third spike
             PedroCommand(
-                RedCloseElims12GatePath(follower).PrepAlignSpike3, follower
+                RedCloseElims12GatePath().PrepAlignSpike3, follower
             ),
             PedroCommand(
-                RedCloseElims12GatePath(follower).IntakeSpike3, follower
+                RedCloseElims12GatePath().IntakeSpike3, follower
             ),
             WaitCommand(250),
             PedroCommand(
-                RedCloseElims12GatePath(follower).ScoreSpike3Part1, follower
+                RedCloseElims12GatePath().ScoreSpike3Part1, follower
             ),
             PedroCommand(
-                RedCloseElims12GatePath(follower).ScoreSpike3Part2, follower
+                RedCloseElims12GatePath().ScoreSpike3Part2, follower
             ),
             WaitCommand(200),
             FeedLauncherArtifacts(),
@@ -86,7 +86,7 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
             WaitCommand(1500),
             IntakeWithGateClosed(),
             PedroCommand(
-                RedCloseElims12GatePath(follower).Leave, follower
+                RedCloseElims12GatePath().Leave, follower
             ),
 
             InstantCommand({ stop() })
@@ -95,7 +95,7 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
 
     override fun initialize() {
         command
-        follower.setStartingPose(start)
+        follower.setPose(start)
     }
 
 
