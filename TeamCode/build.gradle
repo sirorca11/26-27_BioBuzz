@@ -29,6 +29,9 @@ android {
 }
 
 dependencies {
+    implementation 'org.hipparchus:hipparchus-optim:3.0'
     implementation project(':FtcRobotController')
     implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'org.ftclib.ftclib:core:2.1.1'
+    implementation 'org.ftclib.ftclib:vision:2.1.0'
 }
