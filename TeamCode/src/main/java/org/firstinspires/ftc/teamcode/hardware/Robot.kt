@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.Gamepad
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.Limelight.LimelightRelocalizer
 import org.firstinspires.ftc.teamcode.hardware.subsystem.Intake
 import org.firstinspires.ftc.teamcode.hardware.subsystem.Launcher
 import org.firstinspires.ftc.teamcode.hardware.subsystem.Turret
@@ -32,6 +33,9 @@ object Robot : ISubsystem {
 	lateinit var gamepad2: GamepadEx
 
 	lateinit var follower: Follower
+
+	/** Automatic AprilTag pose correction; inert if no "limelight" is in the robot configuration. */
+	lateinit var relocalizer: LimelightRelocalizer
 
 	val pose
 		get() = follower.pose()
@@ -129,6 +133,8 @@ object Robot : ISubsystem {
         follower.setPose(Pose(0.0, 0.0, 0.0))
         follower.update()
 
+        relocalizer = LimelightRelocalizer.create(hw, Names.Cameras.limelight)
+
 		Subsystems.intake = Intake(
             Motors.Intake.motor,
             Servos.Intake.gate,
@@ -150,6 +156,9 @@ object Robot : ISubsystem {
 
 	override fun read() {
 		follower.update()
+		// Right after the odometry update, so corrections use this loop's pose.
+		relocalizer.update(follower)
+		debug("limelight", relocalizer.status)
 
 		Subsystems.all().forEach { it.read() }
 	}

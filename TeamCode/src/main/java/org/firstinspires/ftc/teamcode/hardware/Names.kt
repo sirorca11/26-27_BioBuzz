@@ -39,4 +39,8 @@ object Names {
             const val encoder13Tooth = "te13"
         }
     }
+
+    object Cameras {
+        const val limelight = "limelight"
+    }
 }
