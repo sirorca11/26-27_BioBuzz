@@ -30,6 +30,13 @@ object Names {
         }
     }
 
+    object AnalogDevices {
+        object Turret {
+            // Analog feedback wire from the left turret Axon.
+            const val feedback = "turretEnc"
+        }
+    }
+
     object Cameras {
         const val limelight = "limelight"
     }

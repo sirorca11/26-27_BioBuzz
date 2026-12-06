@@ -10,11 +10,11 @@ import kotlin.math.hypot
 
 /**
  * Read-only whole-robot status dashboard for a quick pre-match / configuration health check:
- * pose, distance to each goal, turret servo positions, launcher velocities + at-speed, and gate
- * position.
+ * pose, distance to each goal, turret angle, launcher velocities + at-speed, and gate position.
  *
- * Low risk: after init it only calls Robot.read() (localizer + sensor reads); it never calls
- * Robot.update()/write(), so no motor or servo is driven from the loop.
+ * Low risk: after init it only calls Robot.read() (localizer + sensor reads) plus the turret's
+ * update() (needed to unwrap/filter its angle -- it computes power but drives no hardware); it never
+ * calls Robot.update()/write(), so no motor or servo is driven from the loop.
  */
 @TeleOp(name = "Robot Status Debug", group = "Debug")
 class RobotStatusDebug : OpMode() {
@@ -25,6 +25,8 @@ class RobotStatusDebug : OpMode() {
     override fun loop() {
         Robot.hubs.forEach { it.clearBulkCache() }
         Robot.read() // localizer + subsystem reads only -- no actuator writes
+        // Turret angle unwrapping + filtering live in update(); it never writes hardware, so this is safe.
+        Robot.Subsystems.turret.update()
 
         val pose = Robot.follower.pose()
         telemetry.addData("pose x", "%.1f", pose.x())
@@ -34,8 +36,8 @@ class RobotStatusDebug : OpMode() {
         telemetry.addData("dist to BLUE goal", "%.1f", distanceTo(pose, Globals.BLUE_GOAL_POSE))
 
         telemetry.addLine("--- turret ---")
-        telemetry.addData("left servo pos", "%.3f", Robot.Servos.Turret.left.position)
-        telemetry.addData("right servo pos", "%.3f", Robot.Servos.Turret.right.position)
+        telemetry.addData("angle (deg)", "%.2f", Robot.Subsystems.turret.currentAngle)
+        telemetry.addData("feedback (V)", "%.3f", Robot.Subsystems.turret.feedbackVoltage)
 
         telemetry.addLine("--- launcher ---")
         telemetry.addData("left vel (tps)", "%.0f", Robot.Motors.Launcher.leftMotor.velocity)

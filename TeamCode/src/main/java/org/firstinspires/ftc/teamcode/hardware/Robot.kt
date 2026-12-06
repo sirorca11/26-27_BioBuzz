@@ -7,6 +7,8 @@ import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.pedropathing.follower.Follower
 import com.pedropathing.math.Pose
 import com.qualcomm.hardware.lynx.LynxModule
+import com.qualcomm.robotcore.hardware.AnalogInput
+import com.qualcomm.robotcore.hardware.CRServo
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.Gamepad
 import com.qualcomm.robotcore.hardware.HardwareMap
@@ -73,15 +75,15 @@ object Robot : ISubsystem {
         object Intake { lateinit var gate: Servo }
 
         object Turret {
-            lateinit var left: Servo
-            lateinit var right: Servo
+            lateinit var left: CRServo
+            lateinit var right: CRServo
         }
+    }
 
-        fun all() = listOf(
-            Servos.Intake.gate,
-            Servos.Turret.left,
-            Servos.Turret.right,
-        )
+    object AnalogDevices {
+        object Turret {
+            lateinit var feedback: AnalogInput
+        }
     }
 
 	/** Diagnostic telemetry: only emitted when [Globals.DEBUG_TELEMETRY] is on (a no-op in matches). */
@@ -113,8 +115,10 @@ object Robot : ISubsystem {
 			Motors.Launcher.rightMotor = hw[Names.Motors.Launcher.rightMotor] as DcMotorEx
 
             Servos.Intake.gate = hw[Names.Servos.Intake.servo] as Servo
-            Servos.Turret.left = hw[Names.Servos.Turret.leftServo] as Servo
-            Servos.Turret.right = hw[Names.Servos.Turret.rightServo] as Servo
+            Servos.Turret.left = hw.get(CRServo::class.java, Names.Servos.Turret.leftServo)
+            Servos.Turret.right = hw.get(CRServo::class.java, Names.Servos.Turret.rightServo)
+
+            AnalogDevices.Turret.feedback = hw.get(AnalogInput::class.java, Names.AnalogDevices.Turret.feedback)
 		}
 
         follower = Constants.create(hw)
@@ -127,7 +131,7 @@ object Robot : ISubsystem {
             Motors.Intake.motor,
             Servos.Intake.gate,
         )
-		Subsystems.turret = Turret(Servos.Turret.left, Servos.Turret.right)
+		Subsystems.turret = Turret(Servos.Turret.left, Servos.Turret.right, AnalogDevices.Turret.feedback)
 		Subsystems.launcher = Launcher(Motors.Launcher.leftMotor, Motors.Launcher.rightMotor)
 
 		Subsystems.rebuild() // refresh the cached fan-out list for the newly-constructed subsystems

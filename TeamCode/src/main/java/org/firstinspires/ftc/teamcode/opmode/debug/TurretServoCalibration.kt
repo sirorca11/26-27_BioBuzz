@@ -1,106 +1,136 @@
 package org.firstinspires.ftc.teamcode.opmode.debug
 
+import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import com.qualcomm.robotcore.hardware.Servo
-import com.qualcomm.robotcore.util.Range
+import com.qualcomm.robotcore.hardware.AnalogInput
+import com.qualcomm.robotcore.hardware.CRServo
+import org.firstinspires.ftc.teamcode.hardware.Globals
 import org.firstinspires.ftc.teamcode.hardware.Names
 import org.firstinspires.ftc.teamcode.hardware.subsystem.Turret
+import kotlin.math.max
+import kotlin.math.min
 
 /**
- * Calibrate the two-servo turret. Both servos are always driven together (exactly as the [Turret]
- * subsystem drives them, through [Turret.rightServoPosition]), so they never fight each other. Only
- * needs the `turretL` and `turretR` servos in the config.
+ * Calibrate and test the two-CR-servo turret. Needs only `turretL`, `turretR` (CR servos) and
+ * `turretEnc` (the Axon analog feedback) in the config -- no drivetrain, no Robot.init().
  *
- * Calibration steps:
- *  1. Check the right servo's direction: nudge the position a little. If the servos fight (buzz,
- *     stall, get hot) toggle RIGHT_SERVO_REVERSED with X.
- *  2. Trim: at rest, adjust the right servo trim (dpad left/right) until the pair is quiet.
- *  3. Zero: move the turret until it points straight forward and press A -- that position becomes
- *     SERVO_POSITION_AT_ZERO.
- *  4. Scale: press Y to jump to +90 deg on the current calibration. If the turret is not 90 deg left
- *     of forward, adjust TURRET_DEG_PER_SERVO_POSITION (bumpers) until it is. If it went right
- *     instead, set ANGLE_SIGN = -1 on the dashboard.
- *  5. Copy the numbers shown on the screen into Turret's companion object.
+ * Both servos always get the same power (right one flipped per RIGHT_SERVO_REVERSED), so they never
+ * fight. Settings changed here are live but NOT saved: copy them into Turret's companion object.
+ *
+ * Steps:
+ *  1. Direction: push the left stick a little. If the servos fight (buzz, stall, get hot) or the
+ *     turret barely moves, press X to toggle RIGHT_SERVO_REVERSED.
+ *  2. Feedback range: turn the servo through a few full turns and read "min / max V seen". Set
+ *     FEEDBACK_MAX_VOLTAGE (dashboard) to the max.
+ *  3. Sign: push the stick RIGHT (positive power). The turret angle must INCREASE; if it decreases,
+ *     set ANGLE_SIGN = -1 (dashboard).
+ *  4. Gear ratio: set SERVO_TURNS_PER_TURRET_TURN (dashboard) from your gear teeth. Check by turning
+ *     the turret 90 deg by hand-ish (stick) and confirming the angle reads ~90.
+ *  5. Zero: point the turret straight forward and press A (sets SERVO_ZERO_OFFSET_DEG).
+ *  6. Closed loop: RIGHT BUMPER toggles the real controller. dpad up = 0, dpad left = +90,
+ *     dpad right = -90. Tune kP/kV/kStatic on the dashboard until it moves cleanly and holds.
  *
  * Controls (gamepad1):
- *  - left stick X        : move turret (coarse)
- *  - dpad up / down      : move turret (fine, +/- 0.002)
- *  - dpad right / left   : right servo trim +/- 0.002
- *  - X                   : toggle RIGHT_SERVO_REVERSED
- *  - A                   : set the current position as SERVO_POSITION_AT_ZERO
- *  - Y / B               : go to +90 deg / 0 deg using the current calibration
- *  - right / left bumper : TURRET_DEG_PER_SERVO_POSITION +/- 5
+ *  - left stick X : open-loop power (max 0.5) -- only when closed loop is OFF
+ *  - X            : toggle RIGHT_SERVO_REVERSED
+ *  - A            : set current position as straight forward (SERVO_ZERO_OFFSET_DEG)
+ *  - right bumper : toggle closed-loop control
+ *  - dpad up / left / right : closed-loop target 0 / +90 / -90 deg
+ *  - B            : stop (closed loop off, power 0)
  */
 @TeleOp(name = "Turret Servo Calibration", group = "Debug")
 class TurretServoCalibration : OpMode() {
-    private val left by lazy { hardwareMap.get(Servo::class.java, Names.Servos.Turret.leftServo) }
-    private val right by lazy { hardwareMap.get(Servo::class.java, Names.Servos.Turret.rightServo) }
+    private val hubs by lazy { hardwareMap.getAll(LynxModule::class.java) }
+    private val left by lazy { hardwareMap.get(CRServo::class.java, Names.Servos.Turret.leftServo) }
+    private val right by lazy { hardwareMap.get(CRServo::class.java, Names.Servos.Turret.rightServo) }
+    private val feedback by lazy { hardwareMap.get(AnalogInput::class.java, Names.AnalogDevices.Turret.feedback) }
 
-    private var position = Turret.SERVO_POSITION_AT_ZERO
+    private lateinit var turret: Turret
 
-    private var lastDpadLeft = false
-    private var lastDpadRight = false
+    private var closedLoop = false
+    private var minVoltage = Double.MAX_VALUE
+    private var maxVoltage = 0.0
+
     private var lastX = false
     private var lastA = false
-    private var lastY = false
-    private var lastB = false
-    private var lastLb = false
     private var lastRb = false
 
     override fun init() {
-        left.direction = Servo.Direction.FORWARD
-        right.direction = Servo.Direction.FORWARD
-        telemetry.addLine("Turret will move to SERVO_POSITION_AT_ZERO on start. Keep clear.")
+        // No Robot.init() here, so Robot.telemetry doesn't exist; keep the turret's debug lines off.
+        Globals.DEBUG_TELEMETRY = false
+        hubs.forEach { it.bulkCachingMode = LynxModule.BulkCachingMode.MANUAL }
+
+        turret = Turret(left, right, feedback)
+        turret.reset()
+        telemetry.addLine("Turret will move when you push the stick or enable closed loop. Keep clear.")
     }
 
     override fun loop() {
-        position -= gamepad1.left_stick_x * COARSE_RATE
-        if (gamepad1.dpad_up) position += FINE_STEP
-        if (gamepad1.dpad_down) position -= FINE_STEP
+        hubs.forEach { it.clearBulkCache() }
+        turret.read()
 
-        if (gamepad1.dpad_right && !lastDpadRight) Turret.RIGHT_SERVO_TRIM += FINE_STEP
-        if (gamepad1.dpad_left && !lastDpadLeft) Turret.RIGHT_SERVO_TRIM -= FINE_STEP
         if (gamepad1.x && !lastX) Turret.RIGHT_SERVO_REVERSED = !Turret.RIGHT_SERVO_REVERSED
-        if (gamepad1.a && !lastA) Turret.SERVO_POSITION_AT_ZERO = position
-        if (gamepad1.y && !lastY) position = Turret.angleToServoPosition(90.0)
-        if (gamepad1.b && !lastB) position = Turret.angleToServoPosition(0.0)
-        if (gamepad1.right_bumper && !lastRb) Turret.TURRET_DEG_PER_SERVO_POSITION += SCALE_STEP
-        if (gamepad1.left_bumper && !lastLb) Turret.TURRET_DEG_PER_SERVO_POSITION -= SCALE_STEP
+        if (gamepad1.a && !lastA) {
+            Turret.SERVO_ZERO_OFFSET_DEG = Turret.feedbackToServoDegrees(turret.feedbackVoltage)
+            turret.reset() // re-acquire the angle around the new zero
+        }
+        if (gamepad1.right_bumper && !lastRb) {
+            closedLoop = !closedLoop
+            if (closedLoop) turret.setTargetAngle(turret.currentAngle)
+        }
+        if (gamepad1.b) closedLoop = false
 
-        position = Range.clip(position, 0.0, 1.0)
-        val rightPosition = Turret.rightServoPosition(position)
-        left.position = position
-        right.position = rightPosition
+        if (gamepad1.dpad_up) turret.setTargetAngle(0.0)
+        if (gamepad1.dpad_left) turret.setTargetAngle(90.0)
+        if (gamepad1.dpad_right) turret.setTargetAngle(-90.0)
 
-        val angle = Turret.ANGLE_SIGN * (position - Turret.SERVO_POSITION_AT_ZERO) *
-            Turret.TURRET_DEG_PER_SERVO_POSITION
+        // update() unwraps + filters the angle and computes the closed-loop power.
+        turret.update()
 
-        telemetry.addData("left / right position", "%.3f / %.3f", position, rightPosition)
-        telemetry.addData("turret angle (current calibration)", "%.1f deg", angle)
+        // Written directly (not turret.write()) so switching between open and closed loop never
+        // skips a write because of the subsystem's change-threshold.
+        val power = when {
+            closedLoop -> turret.power
+            gamepad1.b -> 0.0
+            else -> gamepad1.left_stick_x * OPEN_LOOP_MAX_POWER
+        }
+        left.power = power
+        right.power = if (Turret.RIGHT_SERVO_REVERSED) -power else power
+
+        val v = turret.feedbackVoltage
+        minVoltage = min(minVoltage, v)
+        maxVoltage = max(maxVoltage, v)
+
+        telemetry.addLine(if (closedLoop) "CLOSED LOOP: ON" else "CLOSED LOOP: off (stick = open-loop power)")
+        telemetry.addData("turret angle (deg)", "%.1f", turret.currentAngle)
+        telemetry.addData("target (deg)", "%.1f", turret.targetAngle)
+        telemetry.addData("closed-loop power", "%.2f", turret.power)
         telemetry.addLine()
-        telemetry.addData("SERVO_POSITION_AT_ZERO", "%.3f", Turret.SERVO_POSITION_AT_ZERO)
-        telemetry.addData("TURRET_DEG_PER_SERVO_POSITION", "%.1f", Turret.TURRET_DEG_PER_SERVO_POSITION)
-        telemetry.addData("RIGHT_SERVO_REVERSED", Turret.RIGHT_SERVO_REVERSED)
-        telemetry.addData("RIGHT_SERVO_TRIM", "%.3f", Turret.RIGHT_SERVO_TRIM)
+        telemetry.addData("feedback (V)", "%.3f", v)
+        telemetry.addData("min / max V seen", "%.3f / %.3f", minVoltage, maxVoltage)
+        telemetry.addData("servo horn angle (deg)", "%.1f", Turret.feedbackToServoDegrees(v))
+        telemetry.addLine()
+        telemetry.addData("SERVO_ZERO_OFFSET_DEG", "%.1f", Turret.SERVO_ZERO_OFFSET_DEG)
+        telemetry.addData("FEEDBACK_MAX_VOLTAGE", "%.3f", Turret.FEEDBACK_MAX_VOLTAGE)
+        telemetry.addData("SERVO_TURNS_PER_TURRET_TURN", "%.3f", Turret.SERVO_TURNS_PER_TURRET_TURN)
         telemetry.addData("ANGLE_SIGN", Turret.ANGLE_SIGN)
+        telemetry.addData("RIGHT_SERVO_REVERSED", Turret.RIGHT_SERVO_REVERSED)
         telemetry.addLine()
-        telemetry.addLine("stick/dpad U-D: move | dpad L-R: trim | X: reverse right | A: set zero")
-        telemetry.addLine("Y: go +90 | B: go 0 | bumpers: deg per position")
+        telemetry.addLine("stick: power | X: reverse right | A: set zero | RB: closed loop | B: stop")
+        telemetry.addLine("closed loop targets -- dpad up: 0 | left: +90 | right: -90")
 
-        lastDpadLeft = gamepad1.dpad_left
-        lastDpadRight = gamepad1.dpad_right
         lastX = gamepad1.x
         lastA = gamepad1.a
-        lastY = gamepad1.y
-        lastB = gamepad1.b
-        lastLb = gamepad1.left_bumper
         lastRb = gamepad1.right_bumper
     }
 
+    override fun stop() {
+        left.power = 0.0
+        right.power = 0.0
+    }
+
     companion object {
-        private const val COARSE_RATE = 0.005
-        private const val FINE_STEP = 0.002
-        private const val SCALE_STEP = 5.0
+        private const val OPEN_LOOP_MAX_POWER = 0.5
     }
 }
