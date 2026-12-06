@@ -12,7 +12,6 @@ import org.firstinspires.ftc.teamcode.command.intake.IntakeIn
 import org.firstinspires.ftc.teamcode.command.intake.IntakeOut
 import org.firstinspires.ftc.teamcode.command.intake.OpenGate
 import org.firstinspires.ftc.teamcode.command.intake.StopIntake
-import org.firstinspires.ftc.teamcode.command.launcher.ManualHood
 import org.firstinspires.ftc.teamcode.command.launcher.ManuallyLaunch
 import org.firstinspires.ftc.teamcode.command.turret.AimAtGoal
 import org.firstinspires.ftc.teamcode.command.turret.PointTowards
@@ -35,8 +34,6 @@ class DriverControlledBlue : DriverControlled(isRed = false, PI)
 open class DriverControlled(val isRed: Boolean, initialHeading: Double) : BaseTemplate(initialHeading) {
     var launcherPower = 0.64
     var launcherIncrement = 0.01
-    var hoodPosition = 0.2
-    var servoIncrement = 0.005
 
     // Derive from the alliance constructor param, NOT Globals.isRed: these initializers run at
     // construction, before initialize() sets Globals.isRed (and stop() nulls it), so reading the
@@ -126,12 +123,6 @@ open class DriverControlled(val isRed: Boolean, initialHeading: Double) : BaseTe
             else -> 0.0
         }
 
-        val hoodPositionChange = when {
-            gamepad2.dpad_up -> servoIncrement
-            gamepad2.dpad_down -> -servoIncrement
-            else -> 0.0
-        }
-
         // Only (re)schedule when the driver actually changes something -- these are
         // "instant" commands (all work happens in initialize()), so scheduling them every
         // loop regardless of change would just be needless churn through the scheduler.
@@ -140,16 +131,10 @@ open class DriverControlled(val isRed: Boolean, initialHeading: Double) : BaseTe
             Robot.scheduler.schedule(ManuallyLaunch { launcherPower })
         }
 
-        if (hoodPositionChange != 0.0) {
-            hoodPosition = (hoodPosition + hoodPositionChange).coerceIn(0.0, 1.0)
-            Robot.scheduler.schedule(ManualHood { hoodPosition })
-        }
-
         if (Globals.DEBUG_TELEMETRY) {
             Robot.telemetry.addData("robot pose", Robot.follower.pose().let { "x: ${it.x()}, y: ${it.y()}, h: ${Math.toDegrees(it.heading()).roundToInt()}" })
 
             Robot.telemetry.addData("launching scalar", launcherPower)
-            Robot.telemetry.addData("hood scalar", hoodPosition)
 
             Robot.telemetry.addData("aiming at goal?", goalLock)
 

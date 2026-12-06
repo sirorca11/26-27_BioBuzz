@@ -9,8 +9,9 @@ import org.firstinspires.ftc.teamcode.hardware.Names
 import kotlin.math.sin
 
 /**
- * Multi-servo endpoint finder for tuning the hood and gate positions (e.g. HOOD_HIGH/HOOD_LOW,
- * GATE_OPEN_POSITION/GATE_CLOSED_POSITION). Select a servo, move it, capture the endpoints, and
+ * Multi-servo endpoint finder for tuning servo positions (e.g. GATE_OPEN_POSITION/GATE_CLOSED_POSITION).
+ * The turret servos are deliberately NOT here: they share one gear, so moving one alone would fight
+ * the other. Use "Turret Servo Calibration" for them. Select a servo, move it, capture the endpoints, and
  * optionally sweep between them. Direct hardwareMap access -- no subsystems, no drivetrain.
  *
  * Controls (gamepad1):
@@ -22,7 +23,7 @@ import kotlin.math.sin
  */
 @TeleOp(name = "Servo Debugger", group = "Debug")
 class ServoDebugger : OpMode() {
-    private val servoNames = listOf(Names.Servos.Launcher.servo, Names.Servos.Intake.servo)
+    private val servoNames = listOf(Names.Servos.Intake.servo)
     private val servos = HashMap<String, Servo>()
     private var index = 0
 

@@ -7,7 +7,6 @@ import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.pedropathing.follower.Follower
 import com.pedropathing.math.Pose
 import com.qualcomm.hardware.lynx.LynxModule
-import com.qualcomm.robotcore.hardware.AnalogInput
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.Gamepad
 import com.qualcomm.robotcore.hardware.HardwareMap
@@ -58,8 +57,6 @@ object Robot : ISubsystem {
 	object Motors {
 		object Intake { lateinit var motor: DcMotorEx }
 
-		object Turret { lateinit var motor: DcMotorEx }
-
 		object Launcher {
 			lateinit var leftMotor: DcMotorEx
 			lateinit var rightMotor: DcMotorEx
@@ -67,7 +64,6 @@ object Robot : ISubsystem {
 
 		fun all() = listOf(
 			Intake.motor,
-			Turret.motor,
 			Launcher.rightMotor,
 			Launcher.leftMotor
 		)
@@ -76,21 +72,16 @@ object Robot : ISubsystem {
     object Servos {
         object Intake { lateinit var gate: Servo }
 
-        object Launcher {
-            lateinit var hood: Servo
+        object Turret {
+            lateinit var left: Servo
+            lateinit var right: Servo
         }
 
         fun all() = listOf(
             Servos.Intake.gate,
-            Servos.Launcher.hood
+            Servos.Turret.left,
+            Servos.Turret.right,
         )
-    }
-
-    object AnalogDevices {
-        object Turret {
-            lateinit var encoder12Tooth: AnalogInput
-            lateinit var encoder13Tooth: AnalogInput
-        }
     }
 
 	/** Diagnostic telemetry: only emitted when [Globals.DEBUG_TELEMETRY] is on (a no-op in matches). */
@@ -118,15 +109,12 @@ object Robot : ISubsystem {
 
 		run {
 			Motors.Intake.motor = hw[Names.Motors.Intake.motor] as DcMotorEx
-			Motors.Turret.motor = hw[Names.Motors.Turret.motor] as DcMotorEx
 			Motors.Launcher.leftMotor = hw[Names.Motors.Launcher.leftMotor] as DcMotorEx
 			Motors.Launcher.rightMotor = hw[Names.Motors.Launcher.rightMotor] as DcMotorEx
 
             Servos.Intake.gate = hw[Names.Servos.Intake.servo] as Servo
-            Servos.Launcher.hood = hw[Names.Servos.Launcher.servo] as Servo
-
-            AnalogDevices.Turret.encoder12Tooth = hw[Names.AnalogDevices.Turret.encoder12Tooth] as AnalogInput
-            AnalogDevices.Turret.encoder13Tooth = hw[Names.AnalogDevices.Turret.encoder13Tooth] as AnalogInput
+            Servos.Turret.left = hw[Names.Servos.Turret.leftServo] as Servo
+            Servos.Turret.right = hw[Names.Servos.Turret.rightServo] as Servo
 		}
 
         follower = Constants.create(hw)
@@ -139,8 +127,8 @@ object Robot : ISubsystem {
             Motors.Intake.motor,
             Servos.Intake.gate,
         )
-		Subsystems.turret = Turret(Motors.Turret.motor, AnalogDevices.Turret.encoder12Tooth, AnalogDevices.Turret.encoder13Tooth)
-		Subsystems.launcher = Launcher(Motors.Launcher.leftMotor, Motors.Launcher.rightMotor, Servos.Launcher.hood)
+		Subsystems.turret = Turret(Servos.Turret.left, Servos.Turret.right)
+		Subsystems.launcher = Launcher(Motors.Launcher.leftMotor, Motors.Launcher.rightMotor)
 
 		Subsystems.rebuild() // refresh the cached fan-out list for the newly-constructed subsystems
 

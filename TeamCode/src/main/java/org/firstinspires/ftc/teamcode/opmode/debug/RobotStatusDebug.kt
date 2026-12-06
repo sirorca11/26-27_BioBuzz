@@ -10,11 +10,10 @@ import kotlin.math.hypot
 
 /**
  * Read-only whole-robot status dashboard for a quick pre-match / configuration health check:
- * pose, distance to each goal, turret fused angle, launcher velocities + at-speed, and hood/gate
- * positions.
+ * pose, distance to each goal, turret servo positions, launcher velocities + at-speed, and gate
+ * position.
  *
- * Low risk: after init it only calls Robot.read() (localizer + sensor reads) plus the turret's pure
- * update() (needed to decode/filter its fused angle -- it drives no hardware); it never calls
+ * Low risk: after init it only calls Robot.read() (localizer + sensor reads); it never calls
  * Robot.update()/write(), so no motor or servo is driven from the loop.
  */
 @TeleOp(name = "Robot Status Debug", group = "Debug")
@@ -26,9 +25,6 @@ class RobotStatusDebug : OpMode() {
     override fun loop() {
         Robot.hubs.forEach { it.clearBulkCache() }
         Robot.read() // localizer + subsystem reads only -- no actuator writes
-        // Turret decode + angle filter live in update() (they need dt); run just the turret's pure
-        // update so the fused angle below is fresh. update() never writes hardware, so this is safe.
-        Robot.Subsystems.turret.update()
 
         val pose = Robot.follower.pose()
         telemetry.addData("pose x", "%.1f", pose.x())
@@ -38,7 +34,8 @@ class RobotStatusDebug : OpMode() {
         telemetry.addData("dist to BLUE goal", "%.1f", distanceTo(pose, Globals.BLUE_GOAL_POSE))
 
         telemetry.addLine("--- turret ---")
-        telemetry.addData("fused angle (deg)", "%.2f", Robot.Subsystems.turret.currentAngle)
+        telemetry.addData("left servo pos", "%.3f", Robot.Servos.Turret.left.position)
+        telemetry.addData("right servo pos", "%.3f", Robot.Servos.Turret.right.position)
 
         telemetry.addLine("--- launcher ---")
         telemetry.addData("left vel (tps)", "%.0f", Robot.Motors.Launcher.leftMotor.velocity)
@@ -47,7 +44,6 @@ class RobotStatusDebug : OpMode() {
         telemetry.addData("at speed?", Robot.Subsystems.launcher.isReady)
 
         telemetry.addLine("--- servos ---")
-        telemetry.addData("hood pos", "%.3f", Robot.Servos.Launcher.hood.position)
         telemetry.addData("gate pos", "%.3f", Robot.Servos.Intake.gate.position)
     }
 

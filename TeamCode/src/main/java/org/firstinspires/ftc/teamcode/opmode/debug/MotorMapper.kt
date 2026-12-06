@@ -183,7 +183,6 @@ class MotorMapper : OpMode() {
         // so it doesn't hardcode any device string. Anything not here shows up as UNMAPPED.
         private val ROLES: Map<String, Role> = mapOf(
             Names.Motors.Intake.motor to Role("Intake.motor", limitedTravel = false),
-            Names.Motors.Turret.motor to Role("Turret.motor", limitedTravel = true), // hard stops
             Names.Motors.Launcher.leftMotor to Role("Launcher.leftMotor", limitedTravel = false),
             Names.Motors.Launcher.rightMotor to Role("Launcher.rightMotor", limitedTravel = false),
             Names.Motors.Drivetrain.frontRight to Role("Drivetrain.frontRight", limitedTravel = false),

@@ -9,7 +9,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.command.auto.PedroCommand
 import org.firstinspires.ftc.teamcode.command.intake.IntakeWithGateClosed
 import org.firstinspires.ftc.teamcode.command.launcher.FeedLauncherArtifacts
-import org.firstinspires.ftc.teamcode.command.launcher.ManualHood
 import org.firstinspires.ftc.teamcode.command.launcher.ManuallyLaunch
 import org.firstinspires.ftc.teamcode.hardware.Robot
 import org.firstinspires.ftc.teamcode.opmode.template.AutoTemplate
@@ -21,7 +20,7 @@ class BlueClose12Old : AutoTemplate(Pose(32.0, 136.5, PI / 2)) {
     val command by lazy {
         SequentialCommandGroup(
             // score preloads
-            ParallelCommandGroup(IntakeWithGateClosed(), ManuallyLaunch { 0.64 }, ManualHood { 0.2 }),
+            ParallelCommandGroup(IntakeWithGateClosed(), ManuallyLaunch { 0.64 }),
 
             PedroCommand(
                 BlueClose12PathsOld().ScorePreloads, follower

@@ -6,10 +6,6 @@ object Names {
 			const val motor = "intake"
 		}
 
-		object Turret {
-			const val motor = "turret"
-		}
-
 		object Launcher {
 			const val leftMotor = "sl"
 			const val rightMotor = "sr"
@@ -28,15 +24,9 @@ object Names {
             const val servo = "gate"
         }
 
-        object Launcher {
-            const val servo = "hood"
-        }
-    }
-
-    object AnalogDevices {
         object Turret {
-            const val encoder12Tooth = "te12"
-            const val encoder13Tooth = "te13"
+            const val leftServo = "turretL"
+            const val rightServo = "turretR"
         }
     }
 

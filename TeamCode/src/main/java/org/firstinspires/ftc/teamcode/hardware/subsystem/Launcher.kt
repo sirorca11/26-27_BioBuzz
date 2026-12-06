@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.Gamepad
-import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit
 import org.firstinspires.ftc.teamcode.control.CurrentLimiter
 import org.firstinspires.ftc.teamcode.control.ShooterModel
@@ -15,7 +14,6 @@ import org.firstinspires.ftc.teamcode.hardware.ISubsystem
 import org.firstinspires.ftc.teamcode.hardware.Robot
 import org.firstinspires.ftc.teamcode.hardware.subsystem.Launcher.Companion.SPINUP_CURRENT_LIMIT_A
 import org.firstinspires.ftc.teamcode.utility.absPercentDifference
-import org.firstinspires.ftc.teamcode.utility.map
 import org.firstinspires.ftc.teamcode.utility.percentDifference
 import kotlin.math.abs
 import kotlin.math.exp
@@ -23,7 +21,9 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Flywheel launcher: a single flywheel driven 1:1 by two motors, plus a servo-actuated hood.
+ * Flywheel launcher: a fixed-hood undershooter -- a single flywheel driven 1:1 by two motors, with the
+ * ball passing over the top of the wheel against a fixed hood. There is no adjustable hood, so the
+ * launch angle is fixed and distance is controlled by flywheel speed alone.
  *
  * Speed control is feedforward-first: the flywheel power is `kS + kV*targetTPS + kP*(targetTPS -
  * measuredTPS)`, clamped to [0, 1]. The feedforward `kV*targetTPS` (with kV ~ 1/MAX_TPS) alone
@@ -41,15 +41,14 @@ import kotlin.math.min
  * current reading also disables it (see [CurrentLimiter]). Gains/limit are on-robot tunables.
  *
  * There are two ways to set the target:
- *  - [targetTPSByScalar] / [targetHoodByScalar]: the manual, field-tested 0..1 path (driver trims,
- *    autos' hand-tuned constants).
+ *  - [targetTPSByScalar]: the manual, field-tested 0..1 path (driver trims, autos' hand-tuned
+ *    constants).
  *  - [aimAtDistance]: the kinematic path -- [ShooterModel] turns a field distance into the flywheel
- *    speed and hood angle that physically reach the goal.
+ *    speed that physically reaches the goal at the hood's fixed launch angle.
  */
 class Launcher(
     val left: DcMotorEx,
     val right: DcMotorEx,
-    val hood: Servo,
     private val timeSource: TimeSource = TimeSource.SYSTEM,
 ) : ISubsystem {
     val motors = listOf(left, right)
@@ -57,7 +56,6 @@ class Launcher(
     var currentPower = 0.0
 
     var targetTPS = 0.0
-    var targetHoodPosition = 0.0
 
     // Flywheel speed, sampled once per loop in read(). Both motor velocities come from the same
     // bulk-cache epoch as any live read in update() would, so the value is identical -- but sampling it
@@ -96,15 +94,9 @@ class Launcher(
         targetTPS = scaleToTPS(scale)
     }
 
-    fun targetHoodByScalar(scale: Double) {
-        targetHoodPosition = map(scale, 0.0, 1.0, HOOD_HIGH, HOOD_LOW)
-    }
-
-    /** Aim for a target [distanceInches] downrange: set flywheel speed and hood from [ShooterModel]. */
+    /** Aim for a target [distanceInches] downrange: set the flywheel speed from [ShooterModel]. */
     fun aimAtDistance(distanceInches: Double) {
-        val solution = ShooterModel.aim(distanceInches)
-        targetTPS = solution.targetTps
-        targetHoodPosition = solution.hoodServoPosition
+        targetTPS = ShooterModel.aim(distanceInches).targetTps
     }
 
     override fun reset() {
@@ -120,10 +112,6 @@ class Launcher(
         powerCap = 1.0
         lastTime = timeSource.seconds()
         loopInitialized = false
-        // Seed the hood target to match the position reset() parks the servo at (below), otherwise
-        // the first write() drives the hood to targetHoodPosition's 0.0 default -- past HOOD_HIGH,
-        // the low end of the usable travel -- until the driver first moves it in TeleOp.
-        targetHoodPosition = HOOD_HIGH
 
         right.direction = DcMotorSimple.Direction.FORWARD
         left.direction = DcMotorSimple.Direction.REVERSE
@@ -138,8 +126,6 @@ class Launcher(
             it.mode = RunMode.STOP_AND_RESET_ENCODER
             it.mode = RunMode.RUN_WITHOUT_ENCODER
         }
-
-        hood.position = HOOD_HIGH
     }
 
     override fun read() {
@@ -206,14 +192,9 @@ class Launcher(
                 it.power = currentPower
             }
         }
-
-        hood.position = targetHoodPosition
     }
 
     companion object {
-        const val HOOD_LOW = 0.845
-        const val HOOD_HIGH = 0.465
-
         const val MIN_TPS = 100.0
 
         /** Manual-scalar ceiling and physics clamp share one source of truth. */

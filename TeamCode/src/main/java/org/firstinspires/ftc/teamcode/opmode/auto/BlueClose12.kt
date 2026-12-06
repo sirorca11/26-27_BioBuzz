@@ -10,7 +10,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.command.auto.PedroCommand
 import org.firstinspires.ftc.teamcode.command.intake.IntakeWithGateClosed
 import org.firstinspires.ftc.teamcode.command.launcher.FeedLauncherArtifacts
-import org.firstinspires.ftc.teamcode.command.launcher.ManualHood
 import org.firstinspires.ftc.teamcode.command.launcher.ManuallyLaunch
 import org.firstinspires.ftc.teamcode.hardware.Robot
 import org.firstinspires.ftc.teamcode.opmode.template.AutoTemplate
@@ -25,7 +24,7 @@ class BlueClose12 : AutoTemplate(Pose(26.0, 130.0, Math.toRadians(143.0))) {
 
         SequentialCommandGroup(
             // score preloads
-            ParallelCommandGroup(IntakeWithGateClosed(), ManuallyLaunch { 0.65 }, ManualHood { 0.194 }),
+            ParallelCommandGroup(IntakeWithGateClosed(), ManuallyLaunch { 0.65 }),
             construct(BlueClose12Paths().ScorePreloads),
             FeedLauncherArtifacts(),
             WaitCommand(750),
@@ -64,7 +63,6 @@ class BlueClose12 : AutoTemplate(Pose(26.0, 130.0, Math.toRadians(143.0))) {
     override fun initialize() {
         command
         follower.setPose(start)
-        Robot.Subsystems.launcher.targetHoodByScalar(0.375)
     }
 
     override fun start() {
