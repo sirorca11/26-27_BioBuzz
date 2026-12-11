@@ -21,11 +21,6 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
  *           robot y >= 70 -> aim at (aimX, 90)
  */
 public abstract class TurretDriverControlled extends OpMode {
-    // ---- Start pose (Pedro coordinates, inches) ----
-    public static double START_X = 20.0;
-    public static double START_Y = 20.0;
-    public static double START_HEADING_DEG = 0.0;
-
     // ---- Aim targets ----
     public static double Y_SPLIT = 70.0;
     public static double LOW_TARGET_Y = 60.0;
@@ -66,10 +61,13 @@ public abstract class TurretDriverControlled extends OpMode {
     /** X coordinate of the goal for this alliance. */
     protected abstract double aimX();
 
+    /** Starting pose for this alliance (Pedro coordinates, inches, heading in radians). */
+    protected abstract Pose startPose();
+
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(START_X, START_Y, Math.toRadians(START_HEADING_DEG)));
+        follower.setPose(startPose());
 
         turretLeft = hardwareMap.crservo.get(TURRET_SERVO_LEFT);
         turretRight = hardwareMap.crservo.get(TURRET_SERVO_RIGHT);
