@@ -4,7 +4,6 @@ import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.qualcomm.robotcore.hardware.DcMotorEx
-import com.qualcomm.robotcore.hardware.Servo
 import com.qualcomm.robotcore.util.Range
 import org.firstinspires.ftc.teamcode.hardware.Globals
 import org.firstinspires.ftc.teamcode.hardware.Names
@@ -14,8 +13,8 @@ import org.firstinspires.ftc.teamcode.hardware.subsystem.Launcher
 /**
  * Combined intake + shooter bench: run the full "stage a ball, spin up, feed it into the flywheel"
  * flow WITHOUT the turret, drivetrain, or odometry. Unlike the real teleop ([DriverControlled]), this
- * skips [org.firstinspires.ftc.teamcode.hardware.Robot].init(), so it needs only the four intake/
- * shooter devices in the config (`intake`, `gate`, `sl`, `sr`) and it never energizes the
+ * skips [org.firstinspires.ftc.teamcode.hardware.Robot].init(), so it needs only the three intake/
+ * shooter devices in the config (`intake`, `sl`, `sr`) and it never energizes the
  * turret -- the safe way to test shooting on a robot whose turret isn't calibrated yet.
  *
  * It drives the *real* [Intake] and [Launcher] subsystems (not raw hardware), so the launcher runs the
@@ -25,17 +24,14 @@ import org.firstinspires.ftc.teamcode.hardware.subsystem.Launcher
  *
  * Shooting recipe:
  *   1. dpad up/down to pick the flywheel speed, RIGHT BUMPER to spin up, wait for "AT SPEED" (rumble).
- *   2. LEFT TRIGGER to intake -- with the gate closed the ball stages just below the flywheel.
- *   3. RIGHT TRIGGER to feed (opens the gate + runs the intake) -- pushes the staged ball into the
- *      spinning flywheel = shot.
+ *   2. LEFT or RIGHT TRIGGER to run the intake -- pushes the ball into the spinning flywheel = shot.
  *
  * Controls (gamepad1):
  *  - right bumper       : toggle flywheel ON / OFF (holds the current target speed)
  *  - dpad up / down     : flywheel target scalar +/- 0.05 (fraction of MAX_TPS)
- *  - left trigger       : intake IN (stage; gate stays closed)
- *  - right trigger      : FEED / FIRE (open gate + intake in)
+ *  - left / right trigger : intake IN (feeds the flywheel)
  *  - A                  : eject (intake reverse) while held
- *  - B                  : STOP ALL (flywheel off, intake off, gate closed)
+ *  - B                  : STOP ALL (flywheel off, intake off)
  */
 @TeleOp(name = "Intake + Shooter Bench", group = "Debug")
 class IntakeShooterBench : OpMode() {
@@ -61,17 +57,16 @@ class IntakeShooterBench : OpMode() {
         hubs.forEach { it.bulkCachingMode = LynxModule.BulkCachingMode.MANUAL }
 
         val intakeMotor = hardwareMap.get(DcMotorEx::class.java, Names.Motors.Intake.motor)
-        val gate = hardwareMap.get(Servo::class.java, Names.Servos.Intake.servo)
         val left = hardwareMap.get(DcMotorEx::class.java, Names.Motors.Launcher.leftMotor)
         val right = hardwareMap.get(DcMotorEx::class.java, Names.Motors.Launcher.rightMotor)
 
-        intake = Intake(intakeMotor, gate)
+        intake = Intake(intakeMotor)
         launcher = Launcher(left, right)
         intake.reset()
         launcher.reset()
 
         telemetry.addLine("Intake + Shooter bench ready. Flywheel WILL spin -- keep clear.")
-        telemetry.addLine("Recipe: set speed -> RB spin up -> LT stage -> RT fire.")
+        telemetry.addLine("Recipe: set speed -> RB spin up -> LT/RT feed.")
     }
 
     override fun loop() {
@@ -99,7 +94,6 @@ class IntakeShooterBench : OpMode() {
             gamepad1.a -> Intake.POWER_REVERSE
             else -> 0.0
         }
-        if (feeding && !stopAll) intake.openGate() else intake.closeGate()
 
         // --- launcher targets (set before update(), same as a command would) ---
         launcher.targetTPSByScalar(if (flywheelOn) flywheelScalar else 0.0)
@@ -123,10 +117,9 @@ class IntakeShooterBench : OpMode() {
         telemetry.addData("output power / cap", "%.2f / %.2f", launcher.currentPower, launcher.powerCap)
         telemetry.addLine()
         telemetry.addData("intake power", "%.2f", intake.power)
-        telemetry.addData("gate", if (intake.gateOpened) "OPEN" else "CLOSED")
         telemetry.addLine()
         telemetry.addLine("RB: flywheel on/off | dpad U/D: speed")
-        telemetry.addLine("LT: intake  RT: FEED/FIRE  A: eject  B: STOP ALL")
+        telemetry.addLine("LT/RT: intake/feed  A: eject  B: STOP ALL")
 
         lastRb = gamepad1.right_bumper
         lastUp = gamepad1.dpad_up

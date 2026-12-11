@@ -7,10 +7,8 @@ import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.pedropathing.follower.ManualDrive
 import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
-import org.firstinspires.ftc.teamcode.command.intake.CloseGate
 import org.firstinspires.ftc.teamcode.command.intake.IntakeIn
 import org.firstinspires.ftc.teamcode.command.intake.IntakeOut
-import org.firstinspires.ftc.teamcode.command.intake.OpenGate
 import org.firstinspires.ftc.teamcode.command.intake.StopIntake
 import org.firstinspires.ftc.teamcode.command.launcher.ManuallyLaunch
 import org.firstinspires.ftc.teamcode.command.turret.AimAtGoal
@@ -64,10 +62,6 @@ open class DriverControlled(val isRed: Boolean, initialHeading: Double) : BaseTe
         GamepadTrigger(primary, 0.3, GamepadKeys.Trigger.LEFT_TRIGGER)
             .whenActive(IntakeIn())
             .whenInactive(StopIntake())
-
-        GamepadTrigger(primary, 0.5, GamepadKeys.Trigger.RIGHT_TRIGGER)
-            .whenActive(OpenGate())
-            .whenInactive(CloseGate())
 
         // RIGHT stick button = HEADING reset: zero the field-centric heading offset to the current
         // facing, so "up" on the drive stick means the way the robot is pointing right now.

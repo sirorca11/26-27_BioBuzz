@@ -20,10 +20,6 @@ object Names {
 	}
 
     object Servos {
-        object Intake {
-            const val servo = "gate"
-        }
-
         object Turret {
             const val leftServo = "turretL"
             const val rightServo = "turretR"

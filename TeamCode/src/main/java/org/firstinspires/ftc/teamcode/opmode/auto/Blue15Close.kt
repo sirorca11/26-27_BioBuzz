@@ -7,8 +7,8 @@ import com.arcrobotics.ftclib.command.WaitCommand
 import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import org.firstinspires.ftc.teamcode.command.intake.IntakeIn
 import org.firstinspires.ftc.teamcode.command.auto.PedroCommand
-import org.firstinspires.ftc.teamcode.command.intake.IntakeWithGateClosed
 import org.firstinspires.ftc.teamcode.command.launcher.FeedLauncherArtifacts
 import org.firstinspires.ftc.teamcode.command.launcher.ManuallyLaunch
 import org.firstinspires.ftc.teamcode.hardware.Robot
@@ -24,13 +24,13 @@ class Blue15Close : AutoTemplate(Pose(26.0, 130.0, Math.toRadians(143.0))) {
 
         SequentialCommandGroup(
             // score preloads
-            ParallelCommandGroup(IntakeWithGateClosed(), ManuallyLaunch { 0.65 }),
+            ParallelCommandGroup(IntakeIn(0.8), ManuallyLaunch { 0.65 }),
             construct(Blue15ClosePaths().ScorePreloads),
             FeedLauncherArtifacts(),
             WaitCommand(750),
 
             // intake spike 2
-            IntakeWithGateClosed(),
+            IntakeIn(0.8),
             construct(Blue15ClosePaths().IntakeSpike2),
 
             // score spike 2
@@ -40,7 +40,7 @@ class Blue15Close : AutoTemplate(Pose(26.0, 130.0, Math.toRadians(143.0))) {
             WaitCommand(750),
 
             // open gate 1
-            IntakeWithGateClosed(),
+            IntakeIn(0.8),
             construct(Blue15ClosePaths().OpenGate1),
             construct(Blue15ClosePaths().IntakeGate1),
 

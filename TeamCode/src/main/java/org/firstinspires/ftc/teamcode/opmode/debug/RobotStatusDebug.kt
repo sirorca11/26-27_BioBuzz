@@ -10,7 +10,7 @@ import kotlin.math.hypot
 
 /**
  * Read-only whole-robot status dashboard for a quick pre-match / configuration health check:
- * pose, distance to each goal, turret angle, launcher velocities + at-speed, and gate position.
+ * pose, distance to each goal, turret angle, launcher velocities + at-speed.
  *
  * Low risk: after init it only calls Robot.read() (localizer + sensor reads) plus the turret's
  * update() (needed to unwrap/filter its angle -- it computes power but drives no hardware); it never
@@ -44,9 +44,6 @@ class RobotStatusDebug : OpMode() {
         telemetry.addData("right vel (tps)", "%.0f", Robot.Motors.Launcher.rightMotor.velocity)
         telemetry.addData("avg tps", "%.0f", Robot.Subsystems.launcher.averageTPS)
         telemetry.addData("at speed?", Robot.Subsystems.launcher.isReady)
-
-        telemetry.addLine("--- servos ---")
-        telemetry.addData("gate pos", "%.3f", Robot.Servos.Intake.gate.position)
     }
 
     private fun distanceTo(pose: Pose, goal: Vector2D): Double =

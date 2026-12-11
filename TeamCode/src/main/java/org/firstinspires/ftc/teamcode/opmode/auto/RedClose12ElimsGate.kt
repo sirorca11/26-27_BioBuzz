@@ -6,8 +6,8 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
+import org.firstinspires.ftc.teamcode.command.intake.IntakeIn
 import org.firstinspires.ftc.teamcode.command.auto.PedroCommand
-import org.firstinspires.ftc.teamcode.command.intake.IntakeWithGateClosed
 import org.firstinspires.ftc.teamcode.command.launcher.FeedLauncherArtifacts
 import org.firstinspires.ftc.teamcode.command.launcher.ManuallyLaunch
 import org.firstinspires.ftc.teamcode.hardware.Robot
@@ -20,7 +20,7 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
     val command by lazy {
         SequentialCommandGroup(
             // score preloads
-            ParallelCommandGroup(IntakeWithGateClosed(), ManuallyLaunch { 0.64 }),
+            ParallelCommandGroup(IntakeIn(0.8), ManuallyLaunch { 0.64 }),
 
             PedroCommand(
                 RedCloseElims12GatePath().ScorePreloads, follower
@@ -28,7 +28,7 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
             WaitCommand(200),
             FeedLauncherArtifacts(),
             WaitCommand(1500),
-            IntakeWithGateClosed(),
+            IntakeIn(0.8),
 
             // score first spike
             PedroCommand(
@@ -47,7 +47,7 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
             WaitCommand(200),
             FeedLauncherArtifacts(),
             WaitCommand(1500),
-            IntakeWithGateClosed(),
+            IntakeIn(0.8),
 
             // score second spike
             PedroCommand(
@@ -63,7 +63,7 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
             WaitCommand(200),
             FeedLauncherArtifacts(),
             WaitCommand(1500),
-            IntakeWithGateClosed(),
+            IntakeIn(0.8),
 
             // score third spike
             PedroCommand(
@@ -83,7 +83,7 @@ class RedClose12ElimsGate : AutoTemplate(Pose(112.0, 136.5, PI / 2)) {
             FeedLauncherArtifacts(),
 
             WaitCommand(1500),
-            IntakeWithGateClosed(),
+            IntakeIn(0.8),
             PedroCommand(
                 RedCloseElims12GatePath().Leave, follower
             ),

@@ -12,7 +12,6 @@ import com.qualcomm.robotcore.hardware.CRServo
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.Gamepad
 import com.qualcomm.robotcore.hardware.HardwareMap
-import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.Limelight.LimelightRelocalizer
 import org.firstinspires.ftc.teamcode.hardware.subsystem.Intake
@@ -72,8 +71,6 @@ object Robot : ISubsystem {
 	}
 
     object Servos {
-        object Intake { lateinit var gate: Servo }
-
         object Turret {
             lateinit var left: CRServo
             lateinit var right: CRServo
@@ -114,7 +111,6 @@ object Robot : ISubsystem {
 			Motors.Launcher.leftMotor = hw[Names.Motors.Launcher.leftMotor] as DcMotorEx
 			Motors.Launcher.rightMotor = hw[Names.Motors.Launcher.rightMotor] as DcMotorEx
 
-            Servos.Intake.gate = hw[Names.Servos.Intake.servo] as Servo
             Servos.Turret.left = hw.get(CRServo::class.java, Names.Servos.Turret.leftServo)
             Servos.Turret.right = hw.get(CRServo::class.java, Names.Servos.Turret.rightServo)
 
@@ -127,10 +123,7 @@ object Robot : ISubsystem {
 
         relocalizer = LimelightRelocalizer.create(hw, Names.Cameras.limelight)
 
-		Subsystems.intake = Intake(
-            Motors.Intake.motor,
-            Servos.Intake.gate,
-        )
+		Subsystems.intake = Intake(Motors.Intake.motor)
 		Subsystems.turret = Turret(Servos.Turret.left, Servos.Turret.right, AnalogDevices.Turret.feedback)
 		Subsystems.launcher = Launcher(Motors.Launcher.leftMotor, Motors.Launcher.rightMotor)
 
