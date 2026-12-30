@@ -8,7 +8,6 @@ public class BlueDriverControlled extends TurretDriverControlled {
     // Blue alliance starting position (x, y in inches, heading in degrees)
     public static double START_X = 124.0;
     public static double START_Y = 20.0;
-    public static double hi = 0.0;
     public static double START_HEADING_DEG = 180.0;
 
     @Override
