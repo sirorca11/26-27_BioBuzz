@@ -11,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 
 /**
+ * Simply testing the performance capability of qwen-3-coder-next at q4. Don't mind this.
  * Simple test opmode for the Pinpoint localizer.
  * Use this to verify your Pinpoint is working and tracking correctly.
  *
